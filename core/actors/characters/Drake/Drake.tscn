@@ -3,12 +3,13 @@
 [ext_resource type="Script" uid="uid://c6eeo4dff2thb" path="res://core/actors/characters/Drake/drake.gd" id="1_08hit"]
 [ext_resource type="PackedScene" uid="uid://pd72720wc0vm" path="res://core/actors/characters/Drake/Drake.glb" id="1_ngerc"]
 [ext_resource type="PackedScene" uid="uid://br8krfognc3t1" path="res://core/ui/ui.tscn" id="2_7u38y"]
-[ext_resource type="Script" uid="uid://bqpnw5t4c0xjc" path="res://core/kernel/resources/Base/Ability_resource.gd" id="2_bfrwn"]
-[ext_resource type="Resource" uid="uid://hg4vtrom345m" path="res://core/kernel/resources/Abilities/Drake/dragon_slayer.tres" id="3_3dle1"]
 [ext_resource type="Script" uid="uid://bc8sh7r4o1ds3" path="res://core/components/health_component.gd" id="6_y1117"]
 [ext_resource type="Script" uid="uid://rjktqancf117" path="res://core/components/control_component.gd" id="7_8xrc4"]
 [ext_resource type="Script" uid="uid://bqiqadt8pe4th" path="res://core/components/movement_component.gd" id="7_aou1x"]
-[ext_resource type="Script" uid="uid://cxpcbiuxxxifh" path="res://core/kernel/resources/Base/Hurtbox_component.gd" id="9_g8xdq"]
+[ext_resource type="Script" uid="uid://cxpcbiuxxxifh" path="res://core/components/Hurtbox_component.gd" id="9_g8xdq"]
+[ext_resource type="Script" uid="uid://c4my0aty4oj7" path="res://core/components/animation_component.gd" id="10_d4gn8"]
+[ext_resource type="Script" uid="uid://dbveg41uy04qk" path="res://core/components/hitbox_component.gd" id="11_vbmvy"]
+[ext_resource type="Script" uid="uid://mlcfqp5ilf1f" path="res://core/components/hitbox_config.gd" id="12_faa2q"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g8xdq"]
 radius = 0.05
@@ -235,15 +236,16 @@ states/attack3/position = Vector2(578, 8)
 states/static/node = SubResource("AnimationNodeAnimation_q3ajk")
 states/static/position = Vector2(421, 120)
 transitions = ["static", "attack1", SubResource("AnimationNodeStateMachineTransition_tc5p8"), "attack1", "attack2", SubResource("AnimationNodeStateMachineTransition_oe7b8"), "attack2", "attack3", SubResource("AnimationNodeStateMachineTransition_t7dqg"), "attack3", "static", SubResource("AnimationNodeStateMachineTransition_r8xig"), "Start", "static", SubResource("AnimationNodeStateMachineTransition_bk2qd"), "attack1", "static", SubResource("AnimationNodeStateMachineTransition_3dle1"), "attack2", "static", SubResource("AnimationNodeStateMachineTransition_dylup")]
-graph_offset = Vector2(39, -23)
+graph_offset = Vector2(99, -98)
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ms3kw"]
 resource_local_to_scene = true
-graph_offset = Vector2(149.74261, 37.408722)
-nodes/output/position = Vector2(860, 180)
+nodes/output/position = Vector2(900, 140)
 nodes/StateMachine/node = SubResource("AnimationNodeStateMachine_t2h6x")
-nodes/StateMachine/position = Vector2(340, 40)
+nodes/StateMachine/position = Vector2(140, 80)
 node_connections = [&"output", 0, &"StateMachine"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_c71ht"]
 
 [sub_resource type="Animation" id="Animation_3dle1"]
 resource_name = "attack1_hitbox"
@@ -258,11 +260,11 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0.3, 0.6),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": [],
-"method": &"_enable_sword_attack"
+"args": ["hit_frame"],
+"method": &"_on_animation_event"
 }, {
-"args": [],
-"method": &"_disable_sword_attack"
+"args": ["hit_end"],
+"method": &"_on_animation_event"
 }]
 }
 
@@ -279,11 +281,11 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0.15, 0.531),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": [],
-"method": &"_enable_sword_attack"
+"args": ["hit_frame"],
+"method": &"_on_animation_event"
 }, {
-"args": [],
-"method": &"_disable_sword_attack"
+"args": ["hit_end"],
+"method": &"_on_animation_event"
 }]
 }
 
@@ -300,11 +302,11 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0.0169, 0.5),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": [],
-"method": &"_enable_sword_attack"
+"args": ["hit_frame"],
+"method": &"_on_animation_event"
 }, {
-"args": [],
-"method": &"_disable_sword_attack"
+"args": ["hit_end"],
+"method": &"_on_animation_event"
 }]
 }
 
@@ -315,45 +317,45 @@ _data = {
 &"attack3_hitbox": SubResource("Animation_u4wka")
 }
 
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_c71ht"]
+[sub_resource type="Resource" id="Resource_faa2q"]
+script = ExtResource("12_faa2q")
+id = "sword"
+bone_name = "weapon_1_v"
+metadata/_custom_type_script = "uid://mlcfqp5ilf1f"
 
 [node name="Drake" type="CharacterBody3D" unique_id=800964428]
 script = ExtResource("1_08hit")
-max_health = 100
-invulnerability_time = 2.0
-respawn_delay = 5.0
-abilities = Array[ExtResource("2_bfrwn")]([ExtResource("3_3dle1")])
 
 [node name="UI" parent="." unique_id=175982930 instance=ExtResource("2_7u38y")]
 unique_name_in_owner = true
 
 [node name="blockbench_export" parent="." unique_id=535971260 instance=ExtResource("1_ngerc")]
 
-[node name="cuboid" parent="blockbench_export/Drake/jopa" parent_id_path=PackedInt32Array(535971260, 1101618428) index="0" unique_id=236854986]
+[node name="cuboid" parent="blockbench_export/Drake/jopa" parent_id_path=PackedInt32Array(535971260, 308189518) index="0" unique_id=1408315870]
 layers = 0
 
-[node name="cuboid2" parent="blockbench_export/Drake/jopa" parent_id_path=PackedInt32Array(535971260, 1101618428) index="1" unique_id=356149401]
+[node name="cuboid2" parent="blockbench_export/Drake/jopa" parent_id_path=PackedInt32Array(535971260, 308189518) index="1" unique_id=372830060]
 layers = 0
 
-[node name="cuboid3" parent="blockbench_export/Drake/jopa/Meshok" parent_id_path=PackedInt32Array(535971260, 280042139) index="0" unique_id=999783170]
+[node name="cuboid3" parent="blockbench_export/Drake/jopa/Meshok" parent_id_path=PackedInt32Array(535971260, 2049894408) index="0" unique_id=800239188]
 layers = 0
 
-[node name="leftlegup" parent="blockbench_export/Drake/jopa/leftleg" parent_id_path=PackedInt32Array(535971260, 1998355192) index="0" unique_id=1758870843]
+[node name="leftlegup" parent="blockbench_export/Drake/jopa/leftleg" parent_id_path=PackedInt32Array(535971260, 2101705395) index="0" unique_id=116633981]
 layers = 0
 
-[node name="cuboid4" parent="blockbench_export/Drake/jopa/leftleg" parent_id_path=PackedInt32Array(535971260, 1998355192) index="1" unique_id=178908544]
+[node name="cuboid4" parent="blockbench_export/Drake/jopa/leftleg" parent_id_path=PackedInt32Array(535971260, 2101705395) index="1" unique_id=1222773381]
 layers = 0
 
-[node name="cuboid5" parent="blockbench_export/Drake/jopa/leftleg" parent_id_path=PackedInt32Array(535971260, 1998355192) index="2" unique_id=905170939]
+[node name="cuboid5" parent="blockbench_export/Drake/jopa/leftleg" parent_id_path=PackedInt32Array(535971260, 2101705395) index="2" unique_id=1050191401]
 layers = 0
 
-[node name="leftlegmid" parent="blockbench_export/Drake/jopa/leftleg/leftlegniz" parent_id_path=PackedInt32Array(535971260, 1764426471) index="0" unique_id=935427030]
+[node name="leftlegmid" parent="blockbench_export/Drake/jopa/leftleg/leftlegniz" parent_id_path=PackedInt32Array(535971260, 1842374118) index="0" unique_id=950480672]
 layers = 0
 
-[node name="leftstup" parent="blockbench_export/Drake/jopa/leftleg/leftlegniz/stupna" parent_id_path=PackedInt32Array(535971260, 1070795556) index="0" unique_id=17958445]
+[node name="leftstup" parent="blockbench_export/Drake/jopa/leftleg/leftlegniz/stupna" parent_id_path=PackedInt32Array(535971260, 2077802823) index="0" unique_id=2074319249]
 layers = 0
 
-[node name="leftleg_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/leftleg/leftleg_1" parent_id_path=PackedInt32Array(535971260, 620473473) index="0" unique_id=263527936]
+[node name="leftleg_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/leftleg/leftleg_1" parent_id_path=PackedInt32Array(535971260, 1112899925) index="0" unique_id=263527936]
 transform = Transform3D(-1, 0, 0, 0, 0.9996877, -0.024992233, 0, -0.024992233, -0.9996877, 0, -0.125, 0.0031250007)
 collision_layer = 4
 collision_mask = 0
@@ -361,7 +363,7 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/jopa/leftleg/leftleg_1/leftleg_1_to_2_HitBox" unique_id=670806135]
 shape = SubResource("CapsuleShape3D_g8xdq")
 
-[node name="leftleg_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/leftleg/leftleg_2" parent_id_path=PackedInt32Array(535971260, 12030353) index="0" unique_id=466543531]
+[node name="leftleg_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/leftleg/leftleg_2" parent_id_path=PackedInt32Array(535971260, 879091422) index="0" unique_id=466543531]
 transform = Transform3D(0.4472135, 0.033310253, 0.8938067, 0, 0.99930626, -0.037241995, -0.8944272, 0.016655123, 0.44690326, -0.0062500015, -0.1875, -0.0031249989)
 collision_layer = 4
 collision_mask = 0
@@ -369,22 +371,22 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/jopa/leftleg/leftleg_2/leftleg_2_to_3_HitBox" unique_id=1658955669]
 shape = SubResource("CapsuleShape3D_d4gn8")
 
-[node name="rightlegup" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1404773708) index="0" unique_id=39230794]
+[node name="rightlegup" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1108621806) index="0" unique_id=1989732573]
 layers = 0
 
-[node name="cuboid6" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1404773708) index="1" unique_id=1454476627]
+[node name="cuboid6" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1108621806) index="1" unique_id=293813309]
 layers = 0
 
-[node name="cuboid7" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1404773708) index="2" unique_id=1591813652]
+[node name="cuboid7" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1108621806) index="2" unique_id=867644461]
 layers = 0
 
-[node name="rightlegmid" parent="blockbench_export/Drake/jopa/rightleg/rightlegniz" parent_id_path=PackedInt32Array(535971260, 1611231678) index="0" unique_id=1588382699]
+[node name="rightlegmid" parent="blockbench_export/Drake/jopa/rightleg/rightlegniz" parent_id_path=PackedInt32Array(535971260, 766487381) index="0" unique_id=1129544311]
 layers = 0
 
-[node name="rightstup" parent="blockbench_export/Drake/jopa/rightleg/rightlegniz/stupna2" parent_id_path=PackedInt32Array(535971260, 1513608120) index="0" unique_id=365076482]
+[node name="rightstup" parent="blockbench_export/Drake/jopa/rightleg/rightlegniz/stupna2" parent_id_path=PackedInt32Array(535971260, 960175641) index="0" unique_id=1048173003]
 layers = 0
 
-[node name="rightleg_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/rightleg/rightlegniz/rightleg_2" parent_id_path=PackedInt32Array(535971260, 423372250) index="0" unique_id=1656137268]
+[node name="rightleg_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/rightleg/rightlegniz/rightleg_2" parent_id_path=PackedInt32Array(535971260, 1236067405) index="0" unique_id=1656137268]
 transform = Transform3D(0.4472135, -0.033310253, -0.8938067, 0, 0.99930626, -0.037241995, 0.8944272, 0.016655123, 0.44690326, 0.0062500015, -0.1875, -0.0031250007)
 collision_layer = 4
 collision_mask = 0
@@ -392,19 +394,19 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/jopa/rightleg/rightlegniz/rightleg_2/rightleg_2_to_3_HitBox" unique_id=2045000482]
 shape = SubResource("CapsuleShape3D_vbmvy")
 
-[node name="tube" parent="blockbench_export/Drake/jopa/rightleg/pizdulina1" parent_id_path=PackedInt32Array(535971260, 1484363673) index="0" unique_id=1124147454]
+[node name="tube" parent="blockbench_export/Drake/jopa/rightleg/pizdulina1" parent_id_path=PackedInt32Array(535971260, 1592109013) index="0" unique_id=1617096702]
 layers = 0
 
-[node name="tube2" parent="blockbench_export/Drake/jopa/rightleg/pizdulina1" parent_id_path=PackedInt32Array(535971260, 1484363673) index="1" unique_id=475233097]
+[node name="tube2" parent="blockbench_export/Drake/jopa/rightleg/pizdulina1" parent_id_path=PackedInt32Array(535971260, 1592109013) index="1" unique_id=727712510]
 layers = 0
 
-[node name="pizdulina" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1404773708) index="5" unique_id=16308226]
+[node name="pizdulina" parent="blockbench_export/Drake/jopa/rightleg" parent_id_path=PackedInt32Array(535971260, 1108621806) index="5" unique_id=1129766521]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0.05625, -0.05, 0.0875)
 
-[node name="tube3" parent="blockbench_export/Drake/jopa/rightleg/pizdulina" index="0" unique_id=823581761]
+[node name="tube3" parent="blockbench_export/Drake/jopa/rightleg/pizdulina" index="0" unique_id=959855213]
 layers = 0
 
-[node name="rightleg_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/rightleg/rightleg_1" parent_id_path=PackedInt32Array(535971260, 1137316564) index="0" unique_id=957289551]
+[node name="rightleg_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/jopa/rightleg/rightleg_1" parent_id_path=PackedInt32Array(535971260, 119522936) index="0" unique_id=957289551]
 transform = Transform3D(-1, 0, 0, 0, 0.9996877, -0.024992226, 0, -0.024992226, -0.9996877, 0, -0.125, 0.0031249989)
 collision_layer = 4
 collision_mask = 0
@@ -412,133 +414,133 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/jopa/rightleg/rightleg_1/rightleg_1_to_2_HitBox" unique_id=2083066890]
 shape = SubResource("CapsuleShape3D_faa2q")
 
-[node name="odol1" parent="blockbench_export/Drake/jopa" parent_id_path=PackedInt32Array(535971260, 1101618428) index="5" unique_id=1911944425]
+[node name="odol1" parent="blockbench_export/Drake/jopa" parent_id_path=PackedInt32Array(535971260, 308189518) index="5" unique_id=1297586711]
 transform = Transform3D(1, 0, 0, 0, 0.9999999, 0, 0, 0, 1, 0, 0.0171875, -0.0765625)
 
-[node name="cuboid8" parent="blockbench_export/Drake/jopa/odol1" index="0" unique_id=2119246271]
+[node name="cuboid8" parent="blockbench_export/Drake/jopa/odol1" index="0" unique_id=170052565]
 layers = 0
 
-[node name="body_1" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 677420259) index="0" unique_id=169836749]
+[node name="body_1" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 306829561) index="0" unique_id=637140636]
 layers = 0
 
-[node name="cuboid9" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 677420259) index="2" unique_id=1503910876]
+[node name="cuboid9" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 306829561) index="2" unique_id=1131258922]
 layers = 0
 
-[node name="cuboid10" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 677420259) index="3" unique_id=2111206872]
+[node name="cuboid10" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 306829561) index="3" unique_id=476209859]
 layers = 0
 
-[node name="cuboid11" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="0" unique_id=235743836]
+[node name="cuboid11" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="0" unique_id=172971206]
 layers = 0
 
-[node name="cuboid12" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="1" unique_id=1383825584]
+[node name="cuboid12" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="1" unique_id=1809232579]
 layers = 0
 
-[node name="cuboid13" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="2" unique_id=998554340]
+[node name="cuboid13" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="2" unique_id=2099243355]
 layers = 0
 
-[node name="cuboid14" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="3" unique_id=928105292]
+[node name="cuboid14" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="3" unique_id=933571663]
 layers = 0
 
-[node name="cuboid15" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="4" unique_id=613374232]
+[node name="cuboid15" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="4" unique_id=197608430]
 layers = 0
 
-[node name="cuboid16" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="5" unique_id=2006116251]
+[node name="cuboid16" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="5" unique_id=969011941]
 layers = 0
 
-[node name="cuboid17" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="6" unique_id=250916698]
+[node name="cuboid17" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="6" unique_id=1271813189]
 layers = 0
 
-[node name="cuboid18" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="7" unique_id=1204146854]
+[node name="cuboid18" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="7" unique_id=1405872775]
 layers = 0
 
-[node name="cuboid19" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="8" unique_id=1013836748]
+[node name="cuboid19" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="8" unique_id=85860123]
 layers = 0
 
-[node name="cuboid20" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="9" unique_id=671369782]
+[node name="cuboid20" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="9" unique_id=1300515063]
 layers = 0
 
-[node name="cuboid21" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 665117118) index="10" unique_id=598158376]
+[node name="cuboid21" parent="blockbench_export/Drake/torso/brons" parent_id_path=PackedInt32Array(535971260, 1111402808) index="10" unique_id=448692099]
 layers = 0
 
-[node name="head" parent="blockbench_export/Drake/torso/head2" parent_id_path=PackedInt32Array(535971260, 909990000) index="0" unique_id=186542809]
+[node name="head" parent="blockbench_export/Drake/torso/head2" parent_id_path=PackedInt32Array(535971260, 1382729680) index="0" unique_id=688053139]
 layers = 0
 
-[node name="plane" parent="blockbench_export/Drake/torso/head2/ZRACJP" parent_id_path=PackedInt32Array(535971260, 32191353) index="0" unique_id=134239391]
+[node name="plane" parent="blockbench_export/Drake/torso/head2/ZRACJP" parent_id_path=PackedInt32Array(535971260, 1687537501) index="0" unique_id=1532656540]
 layers = 0
 
-[node name="cuboid22" parent="blockbench_export/Drake/torso/head2/glaznoe/EYE" parent_id_path=PackedInt32Array(535971260, 828551138) index="0" unique_id=51890080]
+[node name="cuboid22" parent="blockbench_export/Drake/torso/head2/glaznoe/EYE" parent_id_path=PackedInt32Array(535971260, 177041993) index="0" unique_id=1048367077]
 layers = 0
 
-[node name="cuboid23" parent="blockbench_export/Drake/torso/head2/glaznoe/EYE/tocha" parent_id_path=PackedInt32Array(535971260, 326379120) index="0" unique_id=1488637000]
+[node name="cuboid23" parent="blockbench_export/Drake/torso/head2/glaznoe/EYE/tocha" parent_id_path=PackedInt32Array(535971260, 106396080) index="0" unique_id=1694182302]
 layers = 0
 
-[node name="cuboid24" parent="blockbench_export/Drake/torso/head2/glaznoe/resni" parent_id_path=PackedInt32Array(535971260, 1657306004) index="0" unique_id=240397245]
+[node name="cuboid24" parent="blockbench_export/Drake/torso/head2/glaznoe/resni" parent_id_path=PackedInt32Array(535971260, 1246989416) index="0" unique_id=1092501717]
 layers = 0
 
-[node name="cuboid25" parent="blockbench_export/Drake/torso/head2/brov" parent_id_path=PackedInt32Array(535971260, 4168176) index="0" unique_id=1709837657]
+[node name="cuboid25" parent="blockbench_export/Drake/torso/head2/brov" parent_id_path=PackedInt32Array(535971260, 686000104) index="0" unique_id=1713519415]
 layers = 0
 
-[node name="cuboid26" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="0" unique_id=769653917]
+[node name="cuboid26" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="0" unique_id=1971561224]
 layers = 0
 
-[node name="pyramid" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="1" unique_id=2025039746]
+[node name="pyramid" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="1" unique_id=351906442]
 layers = 0
 
-[node name="pyramid2" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="2" unique_id=1428350950]
+[node name="pyramid2" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="2" unique_id=1329362115]
 layers = 0
 
-[node name="pyramid3" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="3" unique_id=550916214]
+[node name="pyramid3" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="3" unique_id=1067736157]
 layers = 0
 
-[node name="pyramid4" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="4" unique_id=778275679]
+[node name="pyramid4" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="4" unique_id=67129512]
 layers = 0
 
-[node name="pyramid5" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="5" unique_id=503359283]
+[node name="pyramid5" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="5" unique_id=324683376]
 layers = 0
 
-[node name="pyramid6" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="6" unique_id=932055223]
+[node name="pyramid6" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="6" unique_id=1465909193]
 layers = 0
 
-[node name="cuboid27" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="7" unique_id=1434343488]
+[node name="cuboid27" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="7" unique_id=380808178]
 layers = 0
 
-[node name="cuboid28" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="8" unique_id=1116946123]
+[node name="cuboid28" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="8" unique_id=1105024444]
 layers = 0
 
-[node name="cuboid29" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 1383967056) index="9" unique_id=1023150650]
+[node name="cuboid29" parent="blockbench_export/Drake/torso/head2/bakenbards" parent_id_path=PackedInt32Array(535971260, 898062169) index="9" unique_id=1413073223]
 layers = 0
 
-[node name="cuboid30" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="0" unique_id=1324001328]
+[node name="cuboid30" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="0" unique_id=1319756401]
 layers = 0
 
-[node name="cuboid31" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="1" unique_id=332529133]
+[node name="cuboid31" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="1" unique_id=1065455510]
 layers = 0
 
-[node name="cuboid32" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="2" unique_id=1685230973]
+[node name="cuboid32" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="2" unique_id=2047011462]
 layers = 0
 
-[node name="cuboid33" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="3" unique_id=1106736404]
+[node name="cuboid33" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="3" unique_id=1896415580]
 layers = 0
 
-[node name="cuboid34" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="4" unique_id=1110652284]
+[node name="cuboid34" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="4" unique_id=1453804978]
 layers = 0
 
-[node name="cuboid35" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="5" unique_id=1597626788]
+[node name="cuboid35" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="5" unique_id=725916981]
 layers = 0
 
-[node name="cuboid36" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="6" unique_id=522292201]
+[node name="cuboid36" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="6" unique_id=726190463]
 layers = 0
 
-[node name="cuboid37" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="7" unique_id=1219616835]
+[node name="cuboid37" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="7" unique_id=541571787]
 layers = 0
 
-[node name="cuboid38" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="8" unique_id=2075208294]
+[node name="cuboid38" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="8" unique_id=687638515]
 layers = 0
 
-[node name="cuboid39" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 1136537556) index="9" unique_id=1393974415]
+[node name="cuboid39" parent="blockbench_export/Drake/torso/head2/prisheska" parent_id_path=PackedInt32Array(535971260, 826716177) index="9" unique_id=17769846]
 layers = 0
 
-[node name="head_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/head2/head_1" parent_id_path=PackedInt32Array(535971260, 1086866425) index="0" unique_id=1781347118]
+[node name="head_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/head2/head_1" parent_id_path=PackedInt32Array(535971260, 827114376) index="0" unique_id=1781347118]
 transform = Transform3D(0, 4.371139e-08, 1, 0, 1, -4.371139e-08, -1, 0, 0, 0, -0.06562507, 0)
 collision_layer = 4
 collision_mask = 0
@@ -546,14 +548,14 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/torso/head2/head_1/head_1_to_2_HitBox" unique_id=2041619234]
 shape = SubResource("CapsuleShape3D_vguye")
 
-[node name="Camera3D" type="Camera3D" parent="blockbench_export/Drake/torso/head2/head_2" parent_id_path=PackedInt32Array(535971260, 389558511) index="0" unique_id=1177105255]
-transform = Transform3D(1, -1.7229466e-08, 3.49246e-09, 1.7229466e-08, 1, -4.4703484e-08, -3.4924592e-09, 4.4703484e-08, 1, -0.0037344317, 0.117832184, -0.06314007)
+[node name="Camera3D" type="Camera3D" parent="blockbench_export/Drake/torso/head2/head_2" parent_id_path=PackedInt32Array(535971260, 1651202564) index="0" unique_id=1177105255]
+transform = Transform3D(1, -1.7229466e-08, 3.4924599e-09, 1.7229466e-08, 1, -4.4703484e-08, -3.4924592e-09, 4.4703484e-08, 1, -0.0037344317, 0.46345353, -0.06314007)
 cull_mask = 1048545
 
-[node name="big" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/lefthand" parent_id_path=PackedInt32Array(535971260, 1926961353) index="1" unique_id=1275382532]
-transform = Transform3D(0.9945219, -0.10442901, 0.004559467, 0.10452849, 0.99357533, -0.04338042, 0, 0.043619394, 0.9990477, -0.028125, 0.001428125, -0.01875)
+[node name="big" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/lefthand" parent_id_path=PackedInt32Array(535971260, 1231348533) index="1" unique_id=2134388958]
+transform = Transform3D(0.9945219, -0.10442901, 0.0045594643, 0.10452849, 0.99357533, -0.043380395, 0, 0.043619394, 0.99904704, -0.028125, 0.001428125, -0.01875)
 
-[node name="leftarm_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/leftarm_2" parent_id_path=PackedInt32Array(535971260, 316303748) index="0" unique_id=665946165]
+[node name="leftarm_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/leftarm_2" parent_id_path=PackedInt32Array(535971260, 1611409633) index="0" unique_id=665946165]
 transform = Transform3D(0.4472135, 0.06876146, 0.8917803, 0, 0.99704057, -0.07687765, -0.8944273, 0.03438072, 0.44589, -0.006249994, -0.09062499, -0.0031249989)
 collision_layer = 4
 collision_mask = 0
@@ -561,7 +563,7 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/leftarm_2/leftarm_2_to_3_HitBox" unique_id=1444598294]
 shape = SubResource("CapsuleShape3D_w65d2")
 
-[node name="leftarm_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarm_1" parent_id_path=PackedInt32Array(535971260, 1898274201) index="0" unique_id=1721690977]
+[node name="leftarm_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarm_1" parent_id_path=PackedInt32Array(535971260, 284131263) index="0" unique_id=1721690977]
 transform = Transform3D(-0.24253558, 0.113500975, 0.96348023, 0, 0.99313265, -0.11699413, -0.97014254, -0.028375236, -0.24087, -0.012500003, -0.109375, 0.0031250007)
 collision_layer = 4
 collision_mask = 0
@@ -569,13 +571,13 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarm_1/leftarm_1_to_2_HitBox" unique_id=1095295520]
 shape = SubResource("CapsuleShape3D_t031d")
 
-[node name="big2" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand" parent_id_path=PackedInt32Array(535971260, 834707023) index="1" unique_id=1766181559]
-transform = Transform3D(0.9945219, 0.10442901, -0.0045594675, -0.10452849, 0.99357533, -0.04338043, -4.656613e-10, 0.043619398, 0.9990478, 0.028125, 0.001428125, -0.01875)
+[node name="big2" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand" parent_id_path=PackedInt32Array(535971260, 823785031) index="1" unique_id=943356451]
+transform = Transform3D(0.9945219, 0.10442901, -0.004559465, -0.10452849, 0.99357533, -0.043380406, -4.656613e-10, 0.043619398, 0.9990472, 0.028125, 0.001428125, -0.01875)
 
-[node name="mesh" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand/povazka" parent_id_path=PackedInt32Array(535971260, 1632244080) index="0" unique_id=1299615955]
+[node name="mesh" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand/povazka" parent_id_path=PackedInt32Array(535971260, 1484342683) index="0" unique_id=454748069]
 layers = 0
 
-[node name="rightarm_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/rightarm_2" parent_id_path=PackedInt32Array(535971260, 349115533) index="0" unique_id=1029955869]
+[node name="rightarm_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/rightarm_2" parent_id_path=PackedInt32Array(535971260, 370543196) index="0" unique_id=1029955869]
 transform = Transform3D(0.4472135, -0.06876146, -0.8917803, 0, 0.99704057, -0.07687765, 0.8944273, 0.03438072, 0.44589, 0.006249994, -0.09062499, -0.0031249989)
 collision_layer = 4
 collision_mask = 0
@@ -583,7 +585,7 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/rightarm_2/rightarm_2_to_3_HitBox" unique_id=2112799107]
 shape = SubResource("CapsuleShape3D_o8vnp")
 
-[node name="rightarm_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/rightarm/rightarm_1" parent_id_path=PackedInt32Array(535971260, 194160943) index="0" unique_id=1872373571]
+[node name="rightarm_1_to_2_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/rightarm/rightarm_1" parent_id_path=PackedInt32Array(535971260, 2092764936) index="0" unique_id=1872373571]
 transform = Transform3D(-0.24253558, -0.113500975, -0.96348023, 0, 0.99313265, -0.11699413, 0.97014254, -0.028375236, -0.24087, 0.012500003, -0.109375, 0.0031250007)
 collision_layer = 4
 collision_mask = 0
@@ -591,7 +593,7 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/torso/armos/rightarm/rightarm_1/rightarm_1_to_2_HitBox" unique_id=396119714]
 shape = SubResource("CapsuleShape3D_8j1dp")
 
-[node name="body_1_HitBox" type="Area3D" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 677420259) index="9" unique_id=694839893]
+[node name="body_1_HitBox" type="Area3D" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 306829561) index="9" unique_id=694839893]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7202, 0)
 collision_layer = 4
 collision_mask = 0
@@ -599,7 +601,7 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/torso/body_1_HitBox" unique_id=1409618061]
 shape = SubResource("ConvexPolygonShape3D_djvx3")
 
-[node name="body_2_v_HitBox" type="Area3D" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 677420259) index="10" unique_id=1038789812]
+[node name="body_2_v_HitBox" type="Area3D" parent="blockbench_export/Drake/torso" parent_id_path=PackedInt32Array(535971260, 306829561) index="10" unique_id=1038789812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7202, 0)
 collision_layer = 4
 collision_mask = 0
@@ -607,7 +609,7 @@ collision_mask = 0
 [node name="CollisionShape" type="CollisionShape3D" parent="blockbench_export/Drake/torso/body_2_v_HitBox" unique_id=2123311110]
 shape = SubResource("ConvexPolygonShape3D_ks4wj")
 
-[node name="plane2" parent="blockbench_export/Drake/shiftef" parent_id_path=PackedInt32Array(535971260, 569911656) index="0" unique_id=1070151377]
+[node name="plane2" parent="blockbench_export/Drake/shiftef" parent_id_path=PackedInt32Array(535971260, 583224205) index="0" unique_id=1623784164]
 layers = 0
 
 [node name="BodyShape" type="CollisionShape3D" parent="." unique_id=624395485]
@@ -627,9 +629,6 @@ parameters/StateMachine/conditions/attack_request = false
 parameters/StateMachine/MovementSM/GroundSM/WalkBlend/blend_position = Vector2(0, 0)
 parameters/StateMachine/MovementSM/GroundSM/ctrlWalkBlend/blend_position = Vector2(0, 0)
 
-[node name="HitboxAnimPlayer" type="AnimationPlayer" parent="." unique_id=1293239553]
-libraries/ = SubResource("AnimationLibrary_dylup")
-
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1189104191]
 replication_config = SubResource("SceneReplicationConfig_c71ht")
 
@@ -646,5 +645,19 @@ enabled = true
 [node name="HurtboxComponent" type="Node" parent="." unique_id=67650600]
 script = ExtResource("9_g8xdq")
 metadata/_custom_type_script = "uid://cxpcbiuxxxifh"
+
+[node name="AnimationComponent" type="Node" parent="." unique_id=1488975878]
+script = ExtResource("10_d4gn8")
+animation_tree_path = NodePath("../AnimationTree")
+hitbox_player_path = NodePath("HitboxAnimPlayer")
+metadata/_custom_type_script = "uid://c4my0aty4oj7"
+
+[node name="HitboxAnimPlayer" type="AnimationPlayer" parent="AnimationComponent" unique_id=1293239553]
+libraries/ = SubResource("AnimationLibrary_dylup")
+
+[node name="HitboxComponent" type="Node" parent="." unique_id=1151052201]
+script = ExtResource("11_vbmvy")
+hitboxes = Array[ExtResource("12_faa2q")]([SubResource("Resource_faa2q")])
+metadata/_custom_type_script = "uid://dbveg41uy04qk"
 
 [editable path="blockbench_export"]

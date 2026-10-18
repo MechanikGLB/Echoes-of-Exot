@@ -23,6 +23,9 @@ func _process(_delta: float) -> void:
 	if not enabled or not _body:
 		return
 
+	if not _body.is_local_authority():
+		return
+
 	match mode:
 		Mode.PLAYER:
 			_process_player_input()

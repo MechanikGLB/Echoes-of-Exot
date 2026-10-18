@@ -14,6 +14,7 @@ extends CharacterBody3D
 
 @export_category("Team Settings")
 @export var team: int = 1  # 0 - команды врагов, 1+ - игрок
+@export var is_controlled_locally: bool = true
 
 
 # ========== СОСТОЯНИЯ ==========
@@ -57,7 +58,7 @@ func knockup(_duration: float):
 @onready var head: Node3D = $blockbench_export/Drake/torso/head2/head_2
 @onready var camera: Camera3D = $blockbench_export/Drake/torso/head2/head_2/Camera3D
 @onready var body_shape: CollisionShape3D = $BodyShape
-@onready var body_node: Node3D = $blockbench_export
+@onready var body_node: Node3D = $blockbench_export/Drake/torso
 @onready var animation_player: AnimationPlayer = $blockbench_export/AnimationPlayer  
 
 # UI ноды
@@ -94,7 +95,7 @@ func _on_move_input(input_vector: Vector2, sprint: bool) -> void:
 			steps.stream_paused = true
 		return
 
-	var direction := (body_shape.transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
+	var direction := (transform.basis * Vector3(input_vector.x, 0, input_vector.y)).normalized()
 	movement_component.set_move_input(direction, sprint)
 
 	if steps:
@@ -106,6 +107,8 @@ func _on_jump_requested() -> void:
 	movement_component.jump()
 
 func _ready() -> void:
+	
+	_disable_torso_rotation_tracks()
 	
 	control_component.move_input.connect(_on_move_input)
 	control_component.jump_requested.connect(_on_jump_requested)
@@ -124,10 +127,22 @@ func _ready() -> void:
 	
 	_update_ui()
 	
-	# Настройка видимости (чтобы не видеть себя)
-	for child in $BodyShape.find_children("*", "VisualInstance3D"):
-		child.set_layer_mask_value(1, false)
-		child.set_layer_mask_value(2, true)
+	## Настройка видимости (чтобы не видеть себя)
+	#for child in $BodyShape.find_children("*", "VisualInstance3D"):
+		#child.set_layer_mask_value(1, false)
+		#child.set_layer_mask_value(2, true)
+	var is_local = not is_local_authority()
+	
+	# UI виден только владельцу
+	if UI:
+		UI.visible = is_local
+	# Своего персонажа показываем только в _v (руки/оружие), чужих — полностью
+	for child in $blockbench_export.find_children("*", "VisualInstance3D"):
+		if is_local_authority():
+			child.visible = "_v" in child.name
+		else:
+			child.visible = true
+			child.layers = 1
 	
 	clock.start()
 	_custom_ready()
@@ -174,16 +189,27 @@ func _physics_process(delta: float) -> void:
 	
 	_custom_physics_process(delta)
 	#move_and_slide()
-
+	
+var pitch: float = 0.0
 func _input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
+	if not is_local_authority():
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		#head.rotate_y(-event.relative.x * SENS)
-		camera.rotate_x(-event.relative.y * SENS)
-		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-80), deg_to_rad(70))
-		body_shape.rotate_y(-event.relative.x * SENS)
-		body_node.rotate_y(-event.relative.x * SENS)
+		#body_node.rotate_x(-event.relative.y * SENS)
+		#body_node.rotation.x = clamp(camera.rotation.x, deg_to_rad(-80), deg_to_rad(70))
+		
+		pitch -= event.relative.y * SENS
+		pitch = clamp(pitch, deg_to_rad(-80), deg_to_rad(70))
+		
+		if body_node:
+			body_node.rotation.x = pitch # Наклоняем торс
+		
+		#body_shape.rotate_y(-event.relative.x * SENS)
+		#body_node.rotate_y(-event.relative.x * SENS)
+		rotate_y(-event.relative.x * SENS)
 		
 
 # ========== ДВИЖЕНИЕ ==========
@@ -213,7 +239,18 @@ func _headbob(time: float) -> Vector3:
 	pos.x = cos(time * BOB_FREQ / 2) * BOB_AMP
 	return pos
 
-
+func _disable_torso_rotation_tracks():
+	var player = $blockbench_export/AnimationPlayer
+	if not player: return
+	
+	for anim_name in player.get_animation_list():
+		var anim_res = player.get_animation(anim_name)
+		for i in range(anim_res.get_track_count()):
+			var path = str(anim_res.track_get_path(i))
+			# Ищем именно торс и именно поворот
+			if "torso" in path and "rotation" in path:
+				anim_res.track_set_enabled(i, false)
+				print("Отключена дорожка: ", path, " в анимации ", anim_name)
 
 # ========== ТАЙМЕРЫ ==========
 func _update_timers(delta: float) -> void:
@@ -278,6 +315,9 @@ func is_enemy(other: CharacterBase) -> bool:
 	var result2 = team != other.team
 	print("   → сравниваем команды, результат = ", result2)
 	return result2
+
+func is_local_authority() -> bool:	
+	return  (is_controlled_locally and (is_multiplayer_authority() if multiplayer.has_multiplayer_peer() else true))
 
 # ========== ЗДОРОВЬЕ ==========
 

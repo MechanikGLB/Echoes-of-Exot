@@ -20,14 +20,23 @@ const ZONE_KEYWORDS := {
 # hurtbox Area3D → имя зоны
 var _hurtboxes: Dictionary = {}
 
+# вызывается атакующим, когда hurtbox попал под удар
+var _pending: Dictionary = {}   # source -> { packet, zone, timer }
+
 func _ready():
 	_collect(get_parent())
+	print("[Hurtbox] ", get_parent().name, " found ", _hurtboxes.size(), " hurtboxes")
 	if _hurtboxes.is_empty():
 		push_warning("HurtboxComponent: не найдено ни одного hurtbox-узла")
 
 func _collect(node: Node) -> void:
 	for child in node.get_children():
 		if child is Area3D and "HitBox" in child.name:
+			print("[Hurtbox] ", child.name,
+		  		" layer=", child.collision_layer,
+		  		" mask=", child.collision_mask,
+		  		" monitorable=", child.monitorable,
+		  		" monitoring=", child.monitoring)
 			var zone := _determine_zone(child.name)
 			if zone != "":
 				_hurtboxes[child] = zone
@@ -40,14 +49,44 @@ func _determine_zone(area_name: String) -> String:
 			return ZONE_KEYWORDS[keyword]
 	return ""
 
-# вызывается атакующим, когда hurtbox попал под удар
 func receive_hit(packet: DamagePacket, source: Node, hit_area: Area3D) -> void:
+	print("[Hurtbox] receive from ", source.name if source else "null", " area=", hit_area.name, " known=", _hurtboxes.has(hit_area))
 	if not _hurtboxes.has(hit_area):
 		return
 	var zone: String = _hurtboxes[hit_area]
-	hit_received.emit(packet, source, zone)
+
+	if _pending.has(source):
+		# Уже получали удар от этого источника в окне — оставляем лучшую зону
+		var data = _pending[source]
+		if _zone_priority(zone) > _zone_priority(data.zone):
+			data.zone = zone
+		data.timer = 0.15
+	else:
+		_pending[source] = {
+			"packet": packet,
+			"zone": zone,
+			"timer": 0.15,
+		}
+
+func _process(delta: float) -> void:
+	for source in _pending.keys():
+		var data = _pending[source]
+		data.timer -= delta
+		if data.timer <= 0:
+			_apply_hit(source, data)
+			_pending.erase(source)
+
+func _apply_hit(source: Node, data: Dictionary) -> void:
+	hit_received.emit(data.packet, source, data.zone)
 	if _health:
-		_health.take_damage_packet(packet, source, zone)
+		_health.take_damage_packet(data.packet, source, data.zone)
+
+func _zone_priority(zone: String) -> int:
+	match zone:
+		"head": return 3
+		"body": return 2
+		"limb": return 1
+	return 0
 
 # получить зону по узлу — на случай если атакующий хочет знать заранее
 func get_zone(area: Area3D) -> String:
