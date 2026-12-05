@@ -6,6 +6,7 @@ signal move_input(input_vector: Vector2, sprint: bool)
 signal jump_requested
 signal ability_requested(slot: int)
 signal aim_changed(direction: Vector3)
+signal crouch_input(wants: bool)
 
 @export var mode: Mode = Mode.PLAYER
 @export var enabled: bool = true
@@ -44,6 +45,8 @@ func _process_player_input() -> void:
 
 	if Input.is_action_just_pressed("ui_accept"):
 		jump_requested.emit()
+	
+	crouch_input.emit(Input.is_action_pressed("crouch"))
 
 func _process_scripted_input() -> void:
 	# TODO: реализовать move_to → локальный input_vector

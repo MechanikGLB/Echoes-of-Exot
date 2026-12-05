@@ -116,6 +116,7 @@ func _ready() -> void:
 	
 	control_component.move_input.connect(_on_move_input)
 	control_component.jump_requested.connect(_on_jump_requested)
+	control_component.crouch_input.connect(movement_component.set_crouch_intent)
 
 	speed = walk_speed
 	

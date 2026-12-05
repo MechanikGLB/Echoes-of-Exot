@@ -213,10 +213,10 @@ team = 2
 is_controlled_locally = false
 
 [node name="big" parent="Drake2/blockbench_export/Drake/torso/armos/leftarm/leftarmniz/lefthand" parent_id_path=PackedInt32Array(1903486521, 535971260, 1231348533) index="1" unique_id=2134388958]
-transform = Transform3D(0.9945219, -0.10442901, 0.004559463, 0.10452849, 0.99357533, -0.04338038, 0, 0.043619394, 0.99904674, -0.028125, 0.001428125, -0.01875)
+transform = Transform3D(0.9945219, -0.10442901, 0.0045594624, 0.10452849, 0.99357533, -0.043380376, 0, 0.043619394, 0.9990466, -0.028125, 0.001428125, -0.01875)
 
 [node name="big2" parent="Drake2/blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand" parent_id_path=PackedInt32Array(1903486521, 535971260, 823785031) index="1" unique_id=943356451]
-transform = Transform3D(0.9945219, 0.10442901, -0.004559464, -0.10452849, 0.99357533, -0.043380395, -4.656613e-10, 0.043619398, 0.999047, 0.028125, 0.001428125, -0.01875)
+transform = Transform3D(0.9945219, 0.10442901, -0.0045594634, -0.10452849, 0.99357533, -0.04338039, -4.656613e-10, 0.043619398, 0.99904686, 0.028125, 0.001428125, -0.01875)
 
 [node name="AnimationTree" parent="Drake2" index="3" unique_id=1013540638]
 tree_root = SubResource("AnimationNodeBlendTree_s3721")
