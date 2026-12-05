@@ -16,6 +16,10 @@ extends CharacterBody3D
 @export var team: int = 1  # 0 - команды врагов, 1+ - игрок
 @export var is_controlled_locally: bool = true
 
+@export_category("DEGUG Settings")
+@export var dbg_torso: bool = true
+@export var dbg_apply_in_process: bool = false
+var _dbg_t := 0.0
 
 # ========== СОСТОЯНИЯ ==========
 enum CharacterState { 
@@ -108,7 +112,7 @@ func _on_jump_requested() -> void:
 
 func _ready() -> void:
 	
-	_disable_torso_rotation_tracks()
+	#_disable_torso_rotation_tracks()
 	
 	control_component.move_input.connect(_on_move_input)
 	control_component.jump_requested.connect(_on_jump_requested)
@@ -146,6 +150,10 @@ func _ready() -> void:
 	
 	clock.start()
 	_custom_ready()
+	
+	if dbg_torso:
+		_dbg_dump_animation()
+		process_priority = 100
 
 
 # ========== ОСНОВНОЙ ЦИКЛ ==========
@@ -203,9 +211,7 @@ func _input(event: InputEvent) -> void:
 		
 		pitch -= event.relative.y * SENS
 		pitch = clamp(pitch, deg_to_rad(-80), deg_to_rad(70))
-		
-		if body_node:
-			body_node.rotation.x = pitch # Наклоняем торс
+		# Применение перенесено в _process, чтобы учесть поворот анимации
 		
 		#body_shape.rotate_y(-event.relative.x * SENS)
 		#body_node.rotate_y(-event.relative.x * SENS)
@@ -239,18 +245,20 @@ func _headbob(time: float) -> Vector3:
 	pos.x = cos(time * BOB_FREQ / 2) * BOB_AMP
 	return pos
 
-func _disable_torso_rotation_tracks():
-	var player = $blockbench_export/AnimationPlayer
+func _disable_torso_rotation_tracks() -> void:
+	var player := $blockbench_export/AnimationPlayer as AnimationPlayer
 	if not player: return
 	
 	for anim_name in player.get_animation_list():
-		var anim_res = player.get_animation(anim_name)
+		var anim_res: Animation = player.get_animation(anim_name)
 		for i in range(anim_res.get_track_count()):
-			var path = str(anim_res.track_get_path(i))
-			# Ищем именно торс и именно поворот
-			if "torso" in path and "rotation" in path:
+			var path: NodePath = anim_res.track_get_path(i)
+			var is_torso: bool = String(path).get_file() == "torso"
+			var is_rotation: bool = anim_res.track_get_type(i) == Animation.TYPE_ROTATION_3D
+			
+			if is_torso and is_rotation:
 				anim_res.track_set_enabled(i, false)
-				print("Отключена дорожка: ", path, " в анимации ", anim_name)
+				print("[Fix] disabled: ", anim_name, " track=", i, " path=", path)
 
 # ========== ТАЙМЕРЫ ==========
 func _update_timers(delta: float) -> void:
@@ -481,6 +489,60 @@ func game_start():
 		UI.visible = true
 	
 	_custom_game_start()
+
+
+#DEBUG удалить позже
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	
+	if body_node:
+		# 1. Берем ось "вправо" у корневого персонажа (CharacterBase)
+		var char_right_axis := global_transform.basis.x.normalized()
+		
+		var parent_node := body_node.get_parent() as Node3D
+		if not parent_node:
+			return
+			
+		var parent_basis: Basis = parent_node.global_transform.basis
+		var local_axis: Vector3 = (parent_basis.inverse() * char_right_axis).normalized()
+		
+		# 3. Создаем поворот вокруг этой оси на угол pitch
+		var rot := Basis(local_axis, pitch)
+		
+		# 4. Применяем этот поворот ПОВЕРХ того, что сделала анимация
+		# (анимация уже обновила body_node.transform, мы его домножаем)
+		body_node.transform.basis = rot * body_node.transform.basis
+		
+	_dbg_tick(delta)
+
+func _dbg_tick(delta: float) -> void:
+	_dbg_t += delta
+	if _dbg_t < 0.1:
+		return
+	_dbg_t = 0.0
+	var rx := body_node.rotation.x if body_node else 0.0
+	print("[DBG] pitch=%.3f (%.1f°)  body.rotation.x=%.3f (%.1f°)  apply_in_process=%s"
+		% [pitch, rad_to_deg(pitch), rx, rad_to_deg(rx), str(dbg_apply_in_process)])
+
+func _dbg_dump_animation() -> void:
+	var ap := $blockbench_export/AnimationPlayer as AnimationPlayer
+	if ap == null:
+		print("[DBG] dump: AnimationPlayer NOT FOUND")
+		return
+	print("[DBG] === dump start ===")
+	for anim_name in ap.get_animation_list():
+		var anim := ap.get_animation(anim_name)
+		print("[DBG] --- '", anim_name, "'  tracks=", anim.get_track_count())
+		for i in anim.get_track_count():
+			var path_s := String(anim.track_get_path(i))
+			var mark := ""
+			if "torso" in path_s.to_lower():
+				mark = "  <== TORSO"
+			print("[DBG]   [", i, "] type=", anim.track_get_type(i),
+				" enabled=", anim.track_is_enabled(i),
+				" path=", path_s, mark)
+	print("[DBG] === dump end ===")
 
 # ========== ВИРТУАЛЬНЫЕ МЕТОДЫ ==========
 func _custom_ready() -> void:

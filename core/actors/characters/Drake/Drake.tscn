@@ -325,6 +325,9 @@ metadata/_custom_type_script = "uid://mlcfqp5ilf1f"
 
 [node name="Drake" type="CharacterBody3D" unique_id=800964428]
 script = ExtResource("1_08hit")
+max_health = 100
+invulnerability_time = 2.0
+respawn_delay = 5.0
 
 [node name="UI" parent="." unique_id=175982930 instance=ExtResource("2_7u38y")]
 unique_name_in_owner = true
@@ -553,7 +556,7 @@ transform = Transform3D(1, -1.7229466e-08, 3.4924599e-09, 1.7229466e-08, 1, -4.4
 cull_mask = 1048545
 
 [node name="big" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/lefthand" parent_id_path=PackedInt32Array(535971260, 1231348533) index="1" unique_id=2134388958]
-transform = Transform3D(0.9945219, -0.10442901, 0.0045594643, 0.10452849, 0.99357533, -0.043380395, 0, 0.043619394, 0.99904704, -0.028125, 0.001428125, -0.01875)
+transform = Transform3D(0.9945219, -0.10442901, 0.004559464, 0.10452849, 0.99357533, -0.04338039, 0, 0.043619394, 0.999047, -0.028125, 0.001428125, -0.01875)
 
 [node name="leftarm_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/leftarm_2" parent_id_path=PackedInt32Array(535971260, 1611409633) index="0" unique_id=665946165]
 transform = Transform3D(0.4472135, 0.06876146, 0.8917803, 0, 0.99704057, -0.07687765, -0.8944273, 0.03438072, 0.44589, -0.006249994, -0.09062499, -0.0031249989)
@@ -572,7 +575,7 @@ collision_mask = 0
 shape = SubResource("CapsuleShape3D_t031d")
 
 [node name="big2" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand" parent_id_path=PackedInt32Array(535971260, 823785031) index="1" unique_id=943356451]
-transform = Transform3D(0.9945219, 0.10442901, -0.004559465, -0.10452849, 0.99357533, -0.043380406, -4.656613e-10, 0.043619398, 0.9990472, 0.028125, 0.001428125, -0.01875)
+transform = Transform3D(0.9945219, 0.10442901, -0.0045594648, -0.10452849, 0.99357533, -0.043380402, -4.656613e-10, 0.043619398, 0.99904716, 0.028125, 0.001428125, -0.01875)
 
 [node name="mesh" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand/povazka" parent_id_path=PackedInt32Array(535971260, 1484342683) index="0" unique_id=454748069]
 layers = 0
