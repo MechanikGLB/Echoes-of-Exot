@@ -22,6 +22,10 @@ func _custom_ready():
 	team = 1
 	anim.enable()
 	
+	anim.ensure_state("ctrlstatic")
+	anim.ensure_transition("static", "ctrlstatic", 0.2)
+	anim.ensure_transition("ctrlstatic", "static", 0.2)
+	movement_component.crouch_changed.connect(_on_crouch_changed)
 	if animation_player and animation_player.has_animation("static"):
 		anim.travel_state("static")
 	
@@ -117,9 +121,14 @@ func _on_animation_finished(anim_name: String):
 			return_to_static()
 
 func return_to_static():
-	var current_anim = anim.get_tree_param("parameters/StateMachine/playback").get_current_node() if anim else null
-	if current_anim and current_anim != "static":
-		anim.travel_state("static")
+	var target := "ctrlstatic" if movement_component.is_crouching else "static"
+	var playback = anim.get_tree_param("parameters/StateMachine/playback")
+	if playback and playback.get_current_node() != target:
+		anim.travel_state(target)
+
+func _on_crouch_changed(_crouching: bool) -> void:
+	if can_attack:
+		return_to_static()
 
 func _on_hit_frame(_ability_id: String):
 	print("[Drake] hit frame")

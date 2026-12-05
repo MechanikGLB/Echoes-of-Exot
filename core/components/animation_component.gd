@@ -96,3 +96,37 @@ func _on_hitbox_animation_finished(_anim_name: String) -> void:
 
 func _on_main_animation_finished(anim_name: String) -> void:
 	main_animation_finished.emit(anim_name)
+
+func get_state_machine() -> AnimationNodeStateMachine:
+	if not _tree:
+		return null
+	var root = _tree.tree_root
+	if root is AnimationNodeStateMachine:
+		return root
+	if root is AnimationNodeBlendTree:
+		var parts := state_machine_param.split("/")
+		if parts.size() >= 2:
+			var n = (root as AnimationNodeBlendTree).get_node(parts[1])
+			if n is AnimationNodeStateMachine:
+				return n
+	return null
+
+func ensure_state(state_name: String, anim_name: String = "") -> void:
+	var sm := get_state_machine()
+	if sm == null or sm.has_node(state_name):
+		return
+	var a := AnimationNodeAnimation.new()
+	a.animation = anim_name if anim_name != "" else state_name
+	sm.add_node(state_name, a)
+
+func ensure_transition(from: String, to: String, xfade: float = 0.15) -> void:
+	var sm := get_state_machine()
+	if sm == null or not sm.has_node(from) or not sm.has_node(to):
+		return
+	if sm.has_transition(from, to):
+		return
+	var t := AnimationNodeStateMachineTransition.new()
+	t.xfade_time = xfade
+	t.switch_mode = AnimationNodeStateMachineTransition.SWITCH_MODE_IMMEDIATE
+	t.advance_mode = AnimationNodeStateMachineTransition.ADVANCE_MODE_DISABLED
+	sm.add_transition(from, to, t)

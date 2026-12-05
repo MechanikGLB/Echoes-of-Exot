@@ -142,11 +142,16 @@ func _ready() -> void:
 	if UI:
 		UI.visible = is_local
 	# Своего персонажа показываем только в _v (руки/оружие), чужих — полностью
+	# Настройка видимости: всё рендерится, но разделено по слоям
 	for child in $blockbench_export.find_children("*", "VisualInstance3D"):
+		child.visible = true # Разрешаем рендер для всех камер
+		
 		if is_local_authority():
-			child.visible = "_v" in child.name
+			# Слой 2 (бит 1, значение 2) для рук/оружия (_v)
+			# Слой 4 (бит 3, значение 4) для остального тела локального игрока
+			child.layers = 2 if "_v" in child.name else 4
 		else:
-			child.visible = true
+			# Слой 1 (бит 0, значение 1) для чужих персонажей
 			child.layers = 1
 	
 	clock.start()

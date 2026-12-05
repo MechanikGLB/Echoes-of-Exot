@@ -147,7 +147,7 @@ states/ctrlstatic/position = Vector2(585, 342)
 states/static/node = SubResource("AnimationNodeAnimation_d44ub")
 states/static/position = Vector2(467, 112)
 transitions = ["static", "ctrl", SubResource("AnimationNodeStateMachineTransition_j3arf"), "ctrl", "ctrlstatic", SubResource("AnimationNodeStateMachineTransition_t2h6x"), "ctrlstatic", "static", SubResource("AnimationNodeStateMachineTransition_ms3kw"), "ctrlstatic", "ctrlWalkBlend", SubResource("AnimationNodeStateMachineTransition_20bhl"), "ctrlWalkBlend", "WalkBlend", SubResource("AnimationNodeStateMachineTransition_wutgb"), "ctrlWalkBlend", "ctrlstatic", SubResource("AnimationNodeStateMachineTransition_adsoy"), "static", "WalkBlend", SubResource("AnimationNodeStateMachineTransition_loda1"), "Start", "static", SubResource("AnimationNodeStateMachineTransition_aancs"), "WalkBlend", "static", SubResource("AnimationNodeStateMachineTransition_xihd8"), "WalkBlend", "ctrl", SubResource("AnimationNodeStateMachineTransition_d44ub"), "ctrlstatic", "WalkBlend", SubResource("AnimationNodeStateMachineTransition_sb67f")]
-graph_offset = Vector2(-89, 23)
+graph_offset = Vector2(59, -28)
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_u4wka"]
 advance_mode = 2
@@ -167,7 +167,7 @@ states/AirSM/position = Vector2(434, 159)
 states/GroundSM/node = SubResource("AnimationNodeStateMachine_sb67f")
 states/GroundSM/position = Vector2(434, 56)
 transitions = ["GroundSM", "AirSM", SubResource("AnimationNodeStateMachineTransition_u4wka"), "AirSM", "GroundSM", SubResource("AnimationNodeStateMachineTransition_q3ajk"), "Start", "GroundSM", SubResource("AnimationNodeStateMachineTransition_mwct8")]
-graph_offset = Vector2(-1, -40)
+graph_offset = Vector2(-18, -95)
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3dle1"]
 animation = &"attack1"
@@ -236,13 +236,14 @@ states/attack3/position = Vector2(578, 8)
 states/static/node = SubResource("AnimationNodeAnimation_q3ajk")
 states/static/position = Vector2(421, 120)
 transitions = ["static", "attack1", SubResource("AnimationNodeStateMachineTransition_tc5p8"), "attack1", "attack2", SubResource("AnimationNodeStateMachineTransition_oe7b8"), "attack2", "attack3", SubResource("AnimationNodeStateMachineTransition_t7dqg"), "attack3", "static", SubResource("AnimationNodeStateMachineTransition_r8xig"), "Start", "static", SubResource("AnimationNodeStateMachineTransition_bk2qd"), "attack1", "static", SubResource("AnimationNodeStateMachineTransition_3dle1"), "attack2", "static", SubResource("AnimationNodeStateMachineTransition_dylup")]
-graph_offset = Vector2(99, -98)
+graph_offset = Vector2(46, -72)
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ms3kw"]
 resource_local_to_scene = true
+graph_offset = Vector2(100.86359, -81.990875)
 nodes/output/position = Vector2(900, 140)
 nodes/StateMachine/node = SubResource("AnimationNodeStateMachine_t2h6x")
-nodes/StateMachine/position = Vector2(140, 80)
+nodes/StateMachine/position = Vector2(360, 80)
 node_connections = [&"output", 0, &"StateMachine"]
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_c71ht"]
@@ -553,10 +554,10 @@ shape = SubResource("CapsuleShape3D_vguye")
 
 [node name="Camera3D" type="Camera3D" parent="blockbench_export/Drake/torso/head2/head_2" parent_id_path=PackedInt32Array(535971260, 1651202564) index="0" unique_id=1177105255]
 transform = Transform3D(1, -1.7229466e-08, 3.4924599e-09, 1.7229466e-08, 1, -4.4703484e-08, -3.4924592e-09, 4.4703484e-08, 1, -0.0037344317, 0.46345353, -0.06314007)
-cull_mask = 1048545
+cull_mask = 1048547
 
 [node name="big" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/lefthand" parent_id_path=PackedInt32Array(535971260, 1231348533) index="1" unique_id=2134388958]
-transform = Transform3D(0.9945219, -0.10442901, 0.004559464, 0.10452849, 0.99357533, -0.04338039, 0, 0.043619394, 0.999047, -0.028125, 0.001428125, -0.01875)
+transform = Transform3D(0.9945219, -0.10442901, 0.004559464, 0.10452849, 0.99357533, -0.043380387, 0, 0.043619394, 0.9990469, -0.028125, 0.001428125, -0.01875)
 
 [node name="leftarm_2_to_3_HitBox" type="Area3D" parent="blockbench_export/Drake/torso/armos/leftarm/leftarmniz/leftarm_2" parent_id_path=PackedInt32Array(535971260, 1611409633) index="0" unique_id=665946165]
 transform = Transform3D(0.4472135, 0.06876146, 0.8917803, 0, 0.99704057, -0.07687765, -0.8944273, 0.03438072, 0.44589, -0.006249994, -0.09062499, -0.0031249989)
@@ -575,7 +576,7 @@ collision_mask = 0
 shape = SubResource("CapsuleShape3D_t031d")
 
 [node name="big2" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand" parent_id_path=PackedInt32Array(535971260, 823785031) index="1" unique_id=943356451]
-transform = Transform3D(0.9945219, 0.10442901, -0.0045594648, -0.10452849, 0.99357533, -0.043380402, -4.656613e-10, 0.043619398, 0.99904716, 0.028125, 0.001428125, -0.01875)
+transform = Transform3D(0.9945219, 0.10442901, -0.0045594643, -0.10452849, 0.99357533, -0.043380402, -4.656613e-10, 0.043619398, 0.9990471, 0.028125, 0.001428125, -0.01875)
 
 [node name="mesh" parent="blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand/povazka" parent_id_path=PackedInt32Array(535971260, 1484342683) index="0" unique_id=454748069]
 layers = 0
