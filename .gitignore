@@ -1,5 +1,4 @@
 .godot/
-*.uid
 *.translation
 export/
 build/
@@ -40,5 +39,4 @@ mono_crash.*.json
 *.user
 *.userprefs
 pid.txt
-*.import
 .editorconfig
