@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dhyrng1icm11w"]
 
 [ext_resource type="PackedScene" uid="uid://c8jrrfhbkgdgo" path="res://core/actors/characters/Drake/Drake.tscn" id="1_lq1tp"]
+[ext_resource type="PackedScene" uid="uid://delu2qjrw6teu" path="res://addons/Mirror3D/Mirror3D.tscn" id="2_lq1tp"]
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_3dle1"]
 
@@ -183,7 +184,7 @@ states/static/position = Vector2(421, 120)
 transitions = ["static", "attack1", SubResource("AnimationNodeStateMachineTransition_tc5p8"), "attack1", "attack2", SubResource("AnimationNodeStateMachineTransition_oe7b8"), "attack2", "attack3", SubResource("AnimationNodeStateMachineTransition_t7dqg"), "attack3", "static", SubResource("AnimationNodeStateMachineTransition_r8xig"), "Start", "static", SubResource("AnimationNodeStateMachineTransition_bk2qd"), "attack1", "static", SubResource("AnimationNodeStateMachineTransition_3dle1"), "attack2", "static", SubResource("AnimationNodeStateMachineTransition_dylup")]
 graph_offset = Vector2(99, -98)
 
-[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_s3721"]
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_k4prv"]
 resource_local_to_scene = true
 nodes/output/position = Vector2(860, 180)
 nodes/StateMachine/node = SubResource("AnimationNodeStateMachine_t2h6x")
@@ -191,6 +192,10 @@ nodes/StateMachine/position = Vector2(340, 40)
 node_connections = [&"output", 0, &"StateMachine"]
 
 [node name="Node3D" type="Node3D" unique_id=1563260714]
+
+[node name="Mirror3D" parent="." unique_id=916837440 instance=ExtResource("2_lq1tp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.235382, 1, -2.0397325)
+size = Vector2(10, 3)
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1435527249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.983337, 0, 3.4316864)
@@ -213,13 +218,13 @@ team = 2
 is_controlled_locally = false
 
 [node name="big" parent="Drake2/blockbench_export/Drake/torso/armos/leftarm/leftarmniz/lefthand" parent_id_path=PackedInt32Array(1903486521, 535971260, 1231348533) index="1" unique_id=2134388958]
-transform = Transform3D(0.9945219, -0.10442901, 0.0045594624, 0.10452849, 0.99357533, -0.043380376, 0, 0.043619394, 0.9990466, -0.028125, 0.001428125, -0.01875)
+transform = Transform3D(0.9945219, -0.10442901, 0.004559462, 0.10452849, 0.99357533, -0.043380372, 0, 0.043619394, 0.99904656, -0.028125, 0.001428125, -0.01875)
 
 [node name="big2" parent="Drake2/blockbench_export/Drake/torso/armos/rightarm/rightarmniz/righthand" parent_id_path=PackedInt32Array(1903486521, 535971260, 823785031) index="1" unique_id=943356451]
 transform = Transform3D(0.9945219, 0.10442901, -0.0045594634, -0.10452849, 0.99357533, -0.04338039, -4.656613e-10, 0.043619398, 0.99904686, 0.028125, 0.001428125, -0.01875)
 
 [node name="AnimationTree" parent="Drake2" index="3" unique_id=1013540638]
-tree_root = SubResource("AnimationNodeBlendTree_s3721")
+tree_root = SubResource("AnimationNodeBlendTree_k4prv")
 
 [node name="ControlComponent" parent="Drake2" index="6" unique_id=47013824]
 enabled = false
