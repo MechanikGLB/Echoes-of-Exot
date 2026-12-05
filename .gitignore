@@ -1,11 +1,8 @@
-# Godot 4+ specific ignores
 .godot/
-/android/
+*.uid
 *.translation
-
-# Export builds (Exported executable files)
-build/
 export/
+build/
 *.exe
 *.pck
 *.zip
@@ -13,23 +10,35 @@ export/
 *.apk
 *.aab
 *.app
-
-# Project specific (Безопасность и шифрование)
+*.x86_64
+*.x86_32
+*.arm64
+*.dmg
+*.msi
+*.html
+*.js
+*.wasm
 protected.pck
 key.cfg
 secret.key
-
-# Windows
 Thumbs.db
 Desktop.ini
-# macOS
 .DS_Store
-
 .vscode/
 .idea/
 *.sublime-workspace
-
 *.tmp
 *.bak
 *.log
 crash-*.txt
+.mono/
+data_*/
+mono_crash.*.json
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+pid.txt
+*.import
+.editorconfig
